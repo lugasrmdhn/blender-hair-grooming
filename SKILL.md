@@ -11,6 +11,17 @@ metadata:
 
 The execution model is in `blender-core`. Hair physics details are in `blender-simulation`, and look-dev in `blender-lighting-lookdev`.
 
+## House adaptation — how lugas works
+
+- Execute first, then report briefly in casual Indonesian. Never gate in-scope reversible work behind confirmation; ask only when an external fact is missing or a choice is consequential.
+- Anti-lalai: a deliverable is done only after the FINAL artifact itself is verified (opened / rendered / re-imported / measured). A log line or a sub-process claim is not evidence.
+- One task to completion before switching topics. Hand deliverables over by path in the report.
+- Never invent versions, prices, file paths or platform rules: check live, or state plainly that it's unverified.
+- Pick and combine whichever installed skills are optimal for the task without asking per skill; name the skills used in the report.
+- VM reality: Blender is NOT installed on this VM yet (lugas plans to rent a GPU). Treat local Blender execution as unavailable: prepare scripts/specs that are ready to run on the external/GPU machine, validate everything that can be validated without Blender, and state plainly what still needs a real Blender run. Scratch and render output go under `~/workspace`, never `/tmp` (512 MB tmpfs). One render at a time (1.5 shared CPU, 6 GB RAM, no GPU).
+- PATEN: lugas's project rule files override this skill on conflict. Flag the conflict to lugas instead of silently following the skill.
+- A groom counts only after a rendered frame or the card atlas PNG has been opened and checked (strands visible, alpha non-empty) — guide counts in a log are not the deliverable.
+
 ## One call each
 ```
 scripts/groom.py -- --surface Head --mask Scalp --length 0.15 --children 150000 --clump 0.5
@@ -44,7 +55,7 @@ scripts/groom.py -- --cards Hair --card-count 150 --atlas-res 2048 --out //textu
 
 ## Game hair cards (`--cards HAIR`)
 - Picks `--card-count` well-spread strands (farthest-point sampling) of the evaluated groom and builds a ribbon along each: `--card-width` m, tapering to 30% at the tip, lying flat on the surface (side = tangent × surface normal). UV v runs root 0 → tip 1, one atlas column per card (`--atlas-columns`).
-- Renders the atlas with Cycles from flat strand clumps: `T_<name>_BC` (darker roots, coverage in alpha, Standard view), plus `T_<name>_RootTip` and `T_<name>_ID` (Raw, linear data). The card material uses Dithered alpha with no backface culling.
+- Renders the atlas with Cycles from flat strand clumps: `T_<name>_BC` (darker roots, coverage in alpha, Standard view), plus `T_<name>_RootTip` and `T_<name>_ID` (Raw, linear data). The card material uses Dithered alpha with no backface culling. After rendering, **open the atlas PNG** and confirm strands are actually visible with non-empty alpha — a blank or fully transparent atlas means the strand render failed and the cards will be invisible in-engine.
 - Pros layer cards from the scalp outward: dense, wide, opaque cards on the scalp to hide skin; mid layers; then thin flyaway cards on top. Budgets: hero 20k–60k tris, NPC 5k–15k. Bend cards in S/C shapes, never flat planes, and check from every angle. Engines use alpha test/dither + depth prepass, root-tip for darkening/AO and ID for per-strand variation. Add a tangent (flow) map along V for anisotropic specular.
 
 ## Export grooms
